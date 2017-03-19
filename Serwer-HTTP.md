@@ -3,7 +3,7 @@
 
 - Prosta i szybka instalacja zarówno na Windowsie jak i Linuxie 
 - Brak zbędnej konfiguracji
-- Wygodne i łatwie użycie, przy zachowaniu możliwości stosowania
+- Wygodne i łatwe użycie, przy zachowaniu możliwości stosowania
   jako serwer produkcyjny
 
 -----------------------------------------------------------------
