@@ -1,40 +1,15 @@
 # Uwagi początkowe
-* Opisana w API możliwość otwierania i zamykania sesji została wprowadzona wyłącznie po to, aby użytkownik nie musiał podawać swojego loginu i hasła za każdym razem, gdy chce wykonać jakąś operację wymagającą uwierzytelniania. W ramach sesji nie będą przechowywane żadne dodatkowe dane poza jej identyfikatorem i ID użytkownika.
+* Uwierzytelnianie użytkowników domyślnie realizowane będzie za pomocą HTTP Basic Auth. Dane logowania będą wysyłane standardową metodą w polu nagłówkowym `Authorization`.
 
 # Spis zapytań
-* [POST measurement](#post-measurement)
-* [GET measurement/sensors](#get-measurementsensors)
-* [GET measurement/values/{sensorUuid}](#get-measurementvaluessensoruuid)
-* [POST user](#post-user)
-* [POST session](#post-session)
-* [DELETE session](#delete-session)
-* [POST composite-measure](#post-composite-measure)
-* [GET  composite-measure](#get-composite-measure)
-* [DELETE composite-measure/{measureId}](#delete-composite-measuremeasureid)
+* [GET /measurements](#get-measurements)
+* [GET /measurements/{id}](#get-measurementsid)
+* [POST /measurements](#post-measurements)
+* [DELETE /measurements/{id}](#delete-measurementsid)
+* [GET /hosts](#get-hosts)
 
-# POST measurement
-Zapisuje dane pomiarowe pochodzące z sensora. Jeżeli monitor nie otrzymywał wcześniej żadnych danych od tego sensora, zapisuje on jego metadane w celu późniejszej identyfikacji.
-## Informacje o zasobie
-| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
-|-|-|-|
-| JSON | JSON | nie |
-## Wysyłane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| sensorUuid | tak | Unikalny identyfikator skojarzony z danym sensorem. | | ogHFpu3yHw0nzYMZ |
-| resourceName | nie | Nazwa zasobu (metadana). | | Host |
-| metricName | nie | Nazwa mierzonej metryki (metadana). | | CPU Utilization |
-| description | nie | Dodatkowy opis (metadana). | | Procent użycia procesora. |
-| unitName | nie | Jednostka (metadana). | | % |
-| value | tak | Zmierzona wartość. | | 42 |
-| timestamp | tak | Czas wykonania pomiaru | | 1256953732 |
-## Odbierane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| metadataRequired | nie | Wartość logiczna, określająca, czy serwer chce w następnym zapytaniu otrzymać od sensora jego metadane. | false | true |
-
-# GET measurement/sensors
-Pobiera listę sensorów spełniających zadane kryteria.
+# GET /measurements
+Pobiera listę strumieni pomiarów i opcjonalnie filtruje ją w oparciu o parametry URL.
 ## Informacje o zasobie
 | Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
 |-|-|-|
@@ -44,22 +19,35 @@ Pobiera listę sensorów spełniających zadane kryteria.
 |-|-|-|-|-|
 | resource | nie | Nazwa lub część nazwy zasobu. | | Host |
 | metric | nie | Nazwa lub część nazwy metryki. | | CPU |
-| description | nie | Opis lub część opisu. | | procesor |
 | unit | nie | Jednostka. | | % |
+| description | nie | Opis lub część opisu. | | procesor |
+| isComposite | nie | Określa, czy pomiar jest złożony. | | false |
+## Typowe kody odpowiedzi
+| Kod | Znaczenie |
+|-|-|
+| 200 | Zapytanie zostało prawidłowo zrealizowane. |
+## Przykładowe zapytanie i odpowiedź:
+> GET http://www.example.com/measurements?metric=CPU%unit=%25
+```json
+{
+  "streams": [
+    {
+      "id": 1,
+      "location": "http://www.example.com/measurements/1",
+      "metadata": {
+        "resourceName": "Host",
+        "metricName": "CPU Utilization",
+        "unitName": "%",
+        "description": "Procent użycia procesora.",
+        "isComposite": false
+      }
+    }
+  ]
+}
+```
 
-Przykładowe zapytanie:
-> GET http://www.example.com/measurement/sensors?metric=CPU%unit=%25
-## Odbierane dane (w tablicy)
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| sensorUuid | tak | UUID sensora. | | ogHFpu3yHw0nzYMZ |
-| resourceName | tak | Nazwa zasobu. | | Host |
-| metricName | tak | Nazwa mierzonej metryki. | | CPU Utilization |
-| description | tak | Dodatkowy opis. | | Procent użycia procesora. |
-| unitName | tak | Jednostka. | | % |
-
-# GET measurement/values/{sensorUuid}
-Pobiera listę najnowszych pomiarów danego sensora.
+# GET /measurements/{id}
+Pobiera listę najnowszych pomiarów z danego strumienia.
 ## Informacje o zasobie
 | Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
 |-|-|-|
@@ -67,64 +55,42 @@ Pobiera listę najnowszych pomiarów danego sensora.
 ## Parametry zapytania
 | Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
 |-|-|-|-|-|
-| limit | nie | Maksymalna liczba pomiarów, które mają zostać pobrane. | 10 | 1000 |
+| limit | nie | Maksymalna liczba pomiarów, które mają zostać pobrane. | 10 | 3 |
+## Typowe kody odpowiedzi
+| Kod | Znaczenie |
+|-|-|
+| 200 | Zapytanie zostało prawidłowo zrealizowane. |
+| 400 | Parametr zapytania ma nieprawidłową wartość. |
+| 404 | Zasób o podanym ID nie istnieje |
+## Przykładowe zapytanie i odpowiedź:
+> GET http://www.example.com/measurements/1?limit=3
+```json
+{
+  "metadata": {
+    "resourceName": "Host",
+    "metricName": "CPU Utilization",
+    "unitName": "%",
+    "description": "Procent użycia procesora.",
+    "isComposite": false
+  },
+  "measurements": [
+    {
+      "value": 42,
+      "timestamp ": 1256953732
+    },
+    {
+      "value": 43,
+      "timestamp ": 1256963732
+    },
+    {
+      "value": 45,
+      "timestamp ": 1256973732
+    }
+  ]
+}
+```
 
-Przykładowe zapytanie:
-> GET http://www.example.com/measurement/values/ogHFpu3yHw0nzYMZ?limit=1000
-## Odbierane dane (w tablicy)
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| value | tak | Zmierzona wartość. | | 42 |
-| timestamp | tak | Czas wykonania pomiaru | | 1256953732 |
-
-# POST user
-Rejestruje nowego użytkownika. Posiadanie konta użytkownika jest niezbędne do tworzenia i zarządzania swoimi pomiarami złożonymi.
-## Informacje o zasobie
-| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
-|-|-|-|
-| JSON | JSON | nie |
-## Wysyłane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| username | tak | Unikalna nazwa użytkownika. | | Adam |
-| password | tak | Hasło wykorzystywane do uwierzytelniania. | | TrudneHaslo42 |
-## Odbierane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| success | tak | Wartość logiczna, określająca, czy konto zostało utworzone. | | true |
-| error | nie | Komunikat błędu. | | Wybrana nazwa użytkownika jest już zajęta. |
-
-# POST session
-Otwiera nową sesję użytkownika. Jeżeli istnieje już inna sesja tego samego użytkownika, zostaje ona zamknięta.
-Zapytanie pozwala uzyskać identyfikator sesji, który jest niezbędny do zarządzania pomiarami złożonymi.
-## Informacje o zasobie
-| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
-|-|-|-|
-| JSON | JSON | nie |
-## Wysyłane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| username | tak | Nazwa istniejącego użytkownika. | | Adam |
-| password | tak | Hasło wykorzystywane do uwierzytelniania. | | TrudneHaslo42 |
-## Odbierane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| success | tak | Wartość logiczna, określająca, czy sesja została utworzona. | | true |
-| sessionToken | nie | Identyfikator sesji. | | fQ4SHaycgElClf45J3cMtBe2SjuKZgx0 |
-| error | nie | Komunikat błędu. | | Nieprawidłowa nazwa użytkownika lub hasło. |
-
-# DELETE session
-Zamyka istniejącą sesję użytkownika.
-## Informacje o zasobie
-| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
-|-|-|-|
-| JSON | brak | tak |
-## Wysyłane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| sessionToken | tak | Identyfikator sesji. | | fQ4SHaycgElClf45J3cMtBe2SjuKZgx0 |
-
-# POST composite-measure
+# POST /measurements
 Definiuje nowy pomiar złożony.
 ## Informacje o zasobie
 | Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
@@ -133,49 +99,91 @@ Definiuje nowy pomiar złożony.
 ## Wysyłane dane
 | Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
 |-|-|-|-|-|
-| sessionToken | tak | Identyfikator sesji. | | fQ4SHaycgElClf45J3cMtBe2SjuKZgx0 |
-| measureName | tak | Nazwa pomiaru złożonego. | | Średnia ruchoma |
-| sensorUuid | tak | UUID sensora. | | ogHFpu3yHw0nzYMZ |
+| id | tak | ID strumienia pomiarów, które będą agregowane. | | 1 |
+| name | tak | Nazwa pomiaru złożonego. | | Średnie użycie procesora |
 | period | tak | Okres, jaki będzie brany pod uwagę przy dokonywaniu pomiaru (wyrażony w sekundach). | | 300 |
 | interval | tak | Odstęp między kolejnymi pomiarami (wyrażony w sekundach). | | 60 |
-## Odbierane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| success | tak | Wartość logiczna, określająca, czy pomiar złożony został zdefiniowany. | | true |
-| measureId | nie | ID nowo zdefiniowanego pomiaru złożonego. | | 123 |
-| measureName | nie | Nazwa pomiaru złożonego. | | Średnia ruchoma |
-| error | nie | Komunikat błędu. | | Nie udało się zdefiniować pomiaru złożonego. |
+## Typowe kody odpowiedzi
+| Kod | Znaczenie |
+|-|-|
+| 201 | Pomiar złożony został prawidłowo zdefiniowany. |
+| 400 | Parametry zapytania są niekompletne lub błędne. |
+| 401 | Wymagane jest uwierzytelnienie. |
+## Przykładowa odpowiedź
+```json
+{
+  "id": 2,
+  "location": "http://www.example.com/measurements/2",
+  "metadata": {
+    "resourceName": "Host",
+    "metricName": "Średnie użycie procesora",
+    "unitName": "%",
+    "description": "Okres: 300 s, interwał: 60 s.",
+    "isComposite": true
+  }
+}
+```
 
-# GET composite-measure
-Pobiera listę pomiarów złożonych zdefiniowanych przez użytkownika.
-## Informacje o zasobie
-| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
-|-|-|-|
-| JSON | JSON | tak |
-## Wysyłane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| sessionToken | tak | Identyfikator sesji. | | fQ4SHaycgElClf45J3cMtBe2SjuKZgx0 |
-## Odbierane dane (w tablicy)
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| measureId | nie | ID pomiaru złożonego. | | 123 |
-| measureName | nie | Nazwa pomiaru złożonego. | | Średnia ruchoma |
-| period | tak | Okres brany pod uwagę przy dokonywaniu pomiaru (wyrażony w sekundach). | | 300 |
-| interval | tak | Odstęp między kolejnymi pomiarami (wyrażony w sekundach). | | 60 |
-
-# DELETE composite-measure/{measureId}
+# DELETE /measurements/{id}
 Usuwa istniejący pomiar złożony.
 ## Informacje o zasobie
 | Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
 |-|-|-|
-| JSON | JSON | tak |
-## Wysyłane dane
+| N/A | tylko kod HTTP | tak |
+## Typowe kody odpowiedzi
+| Kod | Znaczenie |
+|-|-|
+| 200 | Pomiar złożony został usunięty. |
+| 401 | Wymagane jest uwierzytelnienie. |
+| 403 | Zalogowany użytkownik nie ma uprawnień do usunięcia tego pomiaru złożonego. |
+| 404 | Zasób o podanym ID nie istnieje |
+
+# GET /hosts
+Pobiera listę znanych hostów wraz z powiązanymi z nimi strumieniami pomiarów i opcjonalnie filtruje ją w oparciu o parametr URL.
+## Informacje o zasobie
+| Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
+|-|-|-|
+| tylko parametry URL | JSON | nie |
+## Parametry zapytania
 | Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
 |-|-|-|-|-|
-| sessionToken | tak | Identyfikator sesji. | | fQ4SHaycgElClf45J3cMtBe2SjuKZgx0 |
-## Odbierane dane
-| Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
-|-|-|-|-|-|
-| success | tak | Wartość logiczna, określająca, czy pomiar złożony został usunięty. | | true |
-| error | nie | Komunikat błędu. | | Nie udało się usunąć pomiaru złożonego. |
+| name | nie | Nazwa lub część nazwy hosta. | | Host |
+## Typowe kody odpowiedzi
+| Kod | Znaczenie |
+|-|-|
+| 200 | Zapytanie zostało prawidłowo zrealizowane. |
+## Przykładowe zapytanie i odpowiedź:
+> GET http://www.example.com/hosts?name=Host
+```json
+{
+  "hosts": [
+    {
+      "name": "Host",
+      "streams": [
+        {
+          "id": 1,
+          "location": "http://www.example.com/measurements/1",
+          "metadata": {
+            "resourceName": "Host",
+            "metricName": "CPU Utilization",
+            "unitName": "%",
+            "description": "Procent użycia procesora.",
+            "isComposite": false
+          }
+        },
+        {
+          "id": 2,
+          "location": "http://www.example.com/measurements/2",
+          "metadata": {
+            "resourceName": "Host",
+            "metricName": "Średnie użycie procesora",
+            "unitName": "%",
+            "description": "Okres: 300 s, interwał: 60 s.",
+            "isComposite": true
+          }
+        }
+      ]
+    }
+  ]
+}
+```
