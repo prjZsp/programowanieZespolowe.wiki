@@ -9,7 +9,7 @@
 * `port` - port, na którym nasłuchuje monitor
 * `metric` - nazwa zasobu, który jest mierzony (CPU lub MEMORY)
 
-### Struktura komunikatu zawierającego metadane (przykład dla CPU):
+### Struktura komunikatu zawierającego metadane (przykład dla MEMORY):
 ```json
 {
   "resourceId": "Resource_608",  
@@ -21,7 +21,7 @@
 }
 ```
 
-### Struktura komunikatu zawierającego wartości pomiarowe (przykład dla CPU):
+### Struktura komunikatu zawierającego wartości pomiarowe (przykład dla MEMORY):
 ```json
 {
   "resourceId": "Resource_608",
