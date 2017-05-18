@@ -38,4 +38,4 @@ https://www.npmjs.com/package/http-server
 
 -----------------------------------------------------------------
 
-### Serwer publicznie dostępny pod adresem: http://89.79.119.210:1030/
+### Serwer publicznie dostępny pod adresem: http://89.79.119.210:1330/
