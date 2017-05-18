@@ -34,10 +34,10 @@ config.httpPort = 8888;
 module.exports = config;
 ```
 
-6. NodeJS wymaga doinstalowania : 
-* cmd -> npm install express
-* cmd -> npm install mongoose
-* cmd -> npm install body-parser
+6. Wszystkie wymagane pakiety zostaną zainstalowane po wykonaniu komendy
+* cmd -> npm install
+
+która powinna zostać wykonana w folderze w którym znajduję się plik package.json (monitor/)
 
 Następnie samo uruchomienie jest wykonywane komendą : 
 cmd -> node monitor.js
