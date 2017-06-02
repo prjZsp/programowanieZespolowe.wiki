@@ -43,4 +43,4 @@ która powinna zostać wykonana w folderze w którym znajduję się plik packa
 Następnie samo uruchomienie jest wykonywane komendą : 
 cmd -> node monitor.js
 
-5. Monitor już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy link postman : http://localhost:8888/measurements . Odwołania do kolejnych endpointów zgodnie z dokumentacją REST API dostępną [tutaj.](https://github.com/prjZsp/programowanieZespolowe/wiki/REST-API)
+5. Monitor już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy link postman : http://localhost:8888/measurements . Odwołania do kolejnych endpointów zgodnie z dokumentacją [REST API](https://github.com/prjZsp/programowanieZespolowe/wiki/REST-API).
