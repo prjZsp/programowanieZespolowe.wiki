@@ -19,7 +19,7 @@ Pobiera listę wszystkich użytkowników.
 |-|-|
 | 200 | Zapytanie zostało prawidłowo zrealizowane. |
 | 401 | Wymagane jest uwierzytelnienie. |
-## Przykładowe zapytanie i odpowiedź:
+## Przykładowe zapytanie:
 > curl -X GET -u admin:admin http://localhost:1335/authenticate
 
 # GET /users
