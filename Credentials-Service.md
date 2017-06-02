@@ -12,12 +12,12 @@ module.exports = config;
 
 ```
 
-4. Wszystkie wymagane pakiety zostaną zainstalowane po wykonaniu komendy
+3. Wszystkie wymagane pakiety zostaną zainstalowane po wykonaniu komendy
 * cmd -> npm install
 
 która powinna zostać wykonana w folderze w którym znajduję się plik package.json (credentialsService/)
 
 Następnie samo uruchomienie jest wykonywane komendą : 
-cmd -> node monitor.js
+cmd -> node credentialsService.js
 
-5. CredentialsService już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy zapytania znajdują się w credentialsService\curlExamples.txt . Opis znajduje się w dokumentacji REST API dostępnej [tutaj.](https://github.com/prjZsp/programowanieZespolowe/wiki/REST-API)
+4. CredentialsService już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy zapytania znajdują się w credentialsService\curlExamples.txt . Opis znajduje się w dokumentacji REST API dostępnej [tutaj.](https://github.com/prjZsp/programowanieZespolowe/wiki/REST-API)
