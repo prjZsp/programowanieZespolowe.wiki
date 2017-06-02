@@ -1,8 +1,6 @@
 ### Instrukcja uruchomienia monitora na lokalnym komputerze:
-1. Ściągamy i instalujemy MongoDB (https://www.mongodb.com/)
-2. Tworzymy folder C:\data\db jako domyślny folder działania MongoDB
-3. Uruchamiamy MongoDB komendą cmd -> mongod (należy dodać ..\MongoDB\Server\3.4\bin do zmiennych środowiskowych)
-4. Uruchamiamy odpowiednio skonfigurowane sensory, przykładowo na porcie 9090 : 
+1. Uruchamiamy bazę danych zgodnie z wiki dostępnym [tutaj.](https://github.com/prjZsp/programowanieZespolowe/wiki/Baza-danych) 
+2. Uruchamiamy odpowiednio skonfigurowane sensory, przykładowo na porcie 9090 : 
 ```xml
 <properties>
     <comment>interval in seconds. Available Metrics: CPU, MEMORY</comment>
@@ -15,7 +13,7 @@
 ```
 kolejne sensory mogą mieć kolejne numery portów 9091, 9092, ...
 
-5. Dostosowujemy plik config.js z Monitora do sensorów, dla trzech sensorów powyżej będzie to :
+3. Dostosowujemy plik config.js z Monitora do sensorów, dla trzech sensorów powyżej będzie to :
 ```javascript
 var config = {};
 
@@ -34,7 +32,7 @@ config.httpPort = 8888;
 module.exports = config;
 ```
 
-6. Wszystkie wymagane pakiety zostaną zainstalowane po wykonaniu komendy
+4. Wszystkie wymagane pakiety zostaną zainstalowane po wykonaniu komendy
 * cmd -> npm install
 
 która powinna zostać wykonana w folderze w którym znajduję się plik package.json (monitor/)
@@ -42,4 +40,4 @@ która powinna zostać wykonana w folderze w którym znajduję się plik packa
 Następnie samo uruchomienie jest wykonywane komendą : 
 cmd -> node monitor.js
 
-7. Monitor już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy link postman : http://localhost:8888/measurements . Odwołania do kolejnych endpointów zgodnie z dokumentacją REST API
+5. Monitor już działa. Można odwołać się do niego restowo za pomocą curla lub postmana. Przykładowy link postman : http://localhost:8888/measurements . Odwołania do kolejnych endpointów zgodnie z dokumentacją REST API
