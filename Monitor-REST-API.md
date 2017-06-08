@@ -47,7 +47,7 @@ Pobiera listę strumieni pomiarów i opcjonalnie filtruje ją w oparciu o parame
 ```
 
 # GET /measurements/{id}
-Pobiera listę najnowszych pomiarów z danego strumienia.
+Pobiera listę najnowszych pomiarów z danego strumienia lub pomiarów archiwalnych, kiedy sprecyzowane są parametry `from` i `to`.
 ## Informacje o zasobie
 | Format zapytania | Format odpowiedzi | Wymaga uwierzytelniania |
 |-|-|-|
@@ -56,6 +56,8 @@ Pobiera listę najnowszych pomiarów z danego strumienia.
 | Nazwa | Wymagany | Opis | Wartość domyślna | Przykład |
 |-|-|-|-|-|
 | limit | nie | Maksymalna liczba pomiarów, które mają zostać pobrane. | 10 | 3 |
+| from | nie | Początek okresu, z jakiego pobrane zostaną pomiary. | | 2017-06-05T22:23 |
+| to | nie | Koniec okresu, z jakiego pobrane zostaną pomiary. | | 2017-06-05T22:25 |
 ## Typowe kody odpowiedzi
 | Kod | Znaczenie |
 |-|-|
