@@ -14,7 +14,7 @@ Zespół w składzie:
 
 * **Kamil Nowak [kamil-nowak]** - koordynacja zadan przed drugim kamieniem milowym i weryfikacja działania,caly Credentials Service.
 
-* Andrzej Węgrzyn
+* **Andrzej Węgrzyn [Endriu93]** - implementacja sensora, GUI autoryzacji użytkowników
 
 * **Artur Wiśniowski [AWisniowski]** - Obsługa serwera (Jenkins, instalacje, utrzymanie), Implementacja klienta automatycznego, Poprawki obsługi CORS'a w monitorze, Testy integracyjne, Instrukcja instalacji + pakiet instalacyjny.
 
